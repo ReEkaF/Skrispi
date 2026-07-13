@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Uji Model Hybrid - Deteksi Leukemia</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="header-title">
+      <h1>Sistem Deteksi Leukemia</h1>
+      <p>Modifikasi Model DenseNet-201 dengan Classifier SVM</p>
+    </div>
+
+    <div class="container">
+      <h2>Uji Coba Model</h2>
+      <p class="subtitle">
+        Silakan unggah citra mikroskopis sel darah untuk dianalisis.
+      </p>
+
+      <form
+        action="/"
+        method="post"
+        enctype="multipart/form-data"
+        id="uploadForm"
+      >
+        <div class="upload-area">
+          <input
+            type="file"
+            name="file"
+            id="file"
+            accept="image/png, image/jpeg, image/jpg"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Mulai Analisis
+        </button>
+      </form>
+
+      <div id="loading">
+        <div class="spinner"></div>
+        <p>Mengekstraksi fitur dengan DenseNet dan memproses SVM...</p>
+      </div>
+
+      {% if filename %}
+      <div class="result-section" id="resultSection">
+        <h3>Hasil Analisis Citra</h3>
+        <img
+          src="{{ url_for('static', filename='uploads/' + filename) }}"
+          alt="Uploaded Image"
+          class="preview-img"
+        />
+        <div class="result-box">
+          <p>
+            <strong>Prediksi:</strong>
+            <span
+              class="{% if 'Leukemia' in hasil %}hasil-leukemia{% else %}hasil-normal{% endif %}"
+            >
+              {{ hasil }}
+            </span>
+          </p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <script>
+      document
+        .getElementById("uploadForm")
+        .addEventListener("submit", function () {
+          var btn = document.getElementById("submitBtn");
+          btn.innerHTML = "Memproses...";
+          btn.style.opacity = "0.7";
+          btn.style.cursor = "not-allowed";
+
+          var resultSection = document.getElementById("resultSection");
+          if (resultSection) {
+            resultSection.style.display = "none";
+          }
+
+          document.getElementById("loading").style.display = "block";
+        });
+    </script>
+  </body>
+</html>
